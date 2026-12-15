@@ -8,6 +8,7 @@
   "scripts": {
     "sync-contracts": "node -e \"const fs=require('fs'); fs.mkdirSync('src/main/resources/contracts',{recursive:true}); fs.copyFileSync(require.resolve('@centralis/shared-contracts/rules.json'),'src/main/resources/contracts/rules.json'); console.log('Contracts synced to Spring resources');\"",
     "dev": "npm run sync-contracts && node run-mvn.cjs spring-boot:run",
+    "debug": "npm run sync-contracts && node run-mvn.cjs spring-boot:run -Dspring-boot.run.jvmArguments=\"-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005\"",
     "build": "npm run sync-contracts && node run-mvn.cjs package -DskipTests -B",
     "test": "npm run sync-contracts && node run-mvn.cjs test -B",
     "lint": "npm run sync-contracts && node run-mvn.cjs validate -B"

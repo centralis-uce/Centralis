@@ -1,6 +1,25 @@
-﻿{
+{
   "version": "0.2.0",
   "configurations": [
+    {
+      "name": "API: Launch Spring Boot (Java)",
+      "type": "java",
+      "request": "launch",
+      "mainClass": "com.centralis.api.ApiApplication",
+      "projectName": "centralis-api",
+      "cwd": "${workspaceFolder}/apps/api",
+      "env": {
+        "SPRING_PROFILES_ACTIVE": "default"
+      }
+    },
+    {
+      "name": "API: Attach to Spring Boot (Port 5005)",
+      "type": "java",
+      "request": "attach",
+      "hostName": "localhost",
+      "port": 5005,
+      "projectName": "centralis-api"
+    },
     {
       "name": "Web: Live Debug (Chrome - localhost:3000)",
       "type": "chrome",
@@ -36,6 +55,15 @@
       "smartStep": true,
       "console": "integratedTerminal",
       "skipFiles": ["<node_internals>/**", "**/node_modules/**"]
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Fullstack: API + Web Live Debug",
+      "configurations": [
+        "API: Launch Spring Boot (Java)",
+        "Web: Live Debug (Chrome - localhost:3000)"
+      ]
     }
   ]
 }
