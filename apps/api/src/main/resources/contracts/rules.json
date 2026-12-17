@@ -1,0 +1,8 @@
+{
+  "maxPdfSizeBytes": 10485760,
+  "maxPdfSizeMb": 10,
+  "defaultUserQuotaBytes": 52428800,
+  "allowedMimeTypes": ["application/pdf"],
+  "roles": ["STUDENT", "PROFESSOR", "ADMIN"],
+  "apiVersion": "v1"
+}

@@ -1,6 +1,8 @@
 import { z } from 'zod';
+import { CENTRALIS_RULES } from '@centralis/shared-contracts';
 
 const BYTES_PER_MB = 1024 * 1024;
+export const DEFAULT_MAX_PDF_SIZE_MB = CENTRALIS_RULES.maxPdfSizeMb;
 
 const titleField = z.string().trim().min(3, 'Document title must be at least 3 characters.');
 
@@ -19,7 +21,7 @@ const firstFile = (value: unknown): unknown =>
  * Legacy schema (typed file name and size). Kept for existing imports.
  * @param maxFileSizeMb Maximum allowed single file size in megabytes.
  */
-export function createUploadSchema(maxFileSizeMb: number) {
+export function createUploadSchema(maxFileSizeMb: number = DEFAULT_MAX_PDF_SIZE_MB) {
   return z.object({
     title: titleField,
     courseCode: courseCodeField,
@@ -40,7 +42,7 @@ export function createUploadSchema(maxFileSizeMb: number) {
 /**
  * Schema for the real upload form: validates the selected PDF file itself.
  */
-export function createPdfUploadSchema(maxFileSizeMb: number) {
+export function createPdfUploadSchema(maxFileSizeMb: number = DEFAULT_MAX_PDF_SIZE_MB) {
   const pdfFile = z.preprocess(
     firstFile,
     z

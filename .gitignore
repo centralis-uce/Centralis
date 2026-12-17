@@ -1,7 +1,9 @@
-# Secrets & Cloud Keys
+﻿# Secrets & Cloud Keys
 .env
 .env.*
 !.env.example
+!.env.qa
+!.env.production
 *.pem
 *.key
 *.ppk
@@ -11,6 +13,7 @@ node_modules/
 dist/
 build/
 .vite/
+.turbo/
 coverage/
 
 # Mobile & Desktop Compiled Binaries
@@ -47,4 +50,6 @@ infra/data/
 Thumbs.db
 .idea/
 *.iml
-.vscode/
+.vscode/*
+!.vscode/launch.json
+.turbo/
