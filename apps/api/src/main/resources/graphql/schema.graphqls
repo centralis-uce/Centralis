@@ -1,0 +1,26 @@
+type Query {
+  documents(query: String, status: String, page: Int = 0, size: Int = 20): [DocumentItem!]!
+  quota: QuotaInfo!
+}
+
+type Mutation {
+  softDeleteDocument(id: ID!): Boolean!
+}
+
+type DocumentItem {
+  id: ID!
+  subjectId: ID
+  title: String!
+  fileName: String!
+  sizeBytes: Int!
+  status: String!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type QuotaInfo {
+  maxDocuments: Int!
+  usedDocuments: Int!
+  maxBytes: Int!
+  usedBytes: Int!
+}

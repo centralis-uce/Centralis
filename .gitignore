@@ -1,28 +1,47 @@
-# Secrets
+﻿# Secrets & Cloud Keys
 .env
 .env.*
 !.env.example
+!.env.qa
+!.env.production
+*.pem
+*.key
+*.ppk
 
-# Node / frontend
+# Node / Frontend
 node_modules/
 dist/
 build/
 .vite/
+.turbo/
 coverage/
 
-# Python / backend
+# Mobile & Desktop Compiled Binaries
+*.apk
+*.aab
+*.ipa
+*.exe
+*.msi
+*.dmg
+*.AppImage
+release/
+
+# Python / Backend
 venv/
 .venv/
 __pycache__/
 *.pyc
 .pytest_cache/
 
-# Java (if Spring Boot is used)
+# Java / Spring Boot
 target/
 .gradle/
 *.class
 
-# Docker volumes / data
+# Local Databases & Docker Volumes
+*.db
+*.sqlite
+*.sqlite3
 infra/data/
 *.log
 
@@ -30,4 +49,7 @@ infra/data/
 .DS_Store
 Thumbs.db
 .idea/
-.vscode/
+*.iml
+.vscode/*
+!.vscode/launch.json
+.turbo/

@@ -1,0 +1,3 @@
+# Keep LF endings so the scripts run inside the Linux container (Windows checkouts)
+*.sh  text eol=lf
+*.sql text eol=lf

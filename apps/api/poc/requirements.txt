@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+strawberry-graphql[fastapi]
+websockets
+chromadb
+psycopg2-binary

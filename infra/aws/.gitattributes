@@ -1,0 +1,2 @@
+# Keep LF endings so the script runs in Linux shells such as AWS CloudShell
+*.sh text eol=lf

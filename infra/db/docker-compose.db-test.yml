@@ -1,0 +1,16 @@
+# Local PostgreSQL to try the CENT-47 schema. The team compose file is CENT-51.
+# DB_ADMIN_PASSWORD=<local> DB_APP_PASSWORD=<local> docker compose -f docker-compose.db-test.yml up -d
+services:
+  db-test:
+    image: postgres:16-alpine
+    container_name: centralis-db-test
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD}
+      POSTGRES_DB: centralis
+      APP_DB_USER: centralis_api
+      APP_DB_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD}
+    ports:
+      - "5434:5432"
+    volumes:
+      - ./init:/docker-entrypoint-initdb.d:ro

@@ -19,8 +19,8 @@ jobs:
           if [ "$HEAD" = "develop" ] || [ "$HEAD" = "test" ]; then
             echo "Promotion PR, skipping"; exit 0
           fi
-          if [[ "$TITLE" =~ ^(feat|fix|chore|docs|test)\(CENT-[0-9]+\):\ .+ ]]; then
+          if [[ "$TITLE" =~ ^(feat|fix|chore|docs|test|refactor)\(CENT-[0-9]+\):\ .+ ]]; then
             echo "OK"; exit 0
           fi
-          echo "::error::PR title must look like: feat(CENT-45): add monorepo skeleton"
+          echo "::error::PR title must look like: feat(CENT-46): scaffold Spring Boot API"
           exit 1

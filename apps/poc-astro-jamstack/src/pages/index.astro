@@ -1,0 +1,46 @@
+﻿---
+// Build-time static data simulation (Headless CMS payload)
+const cmsAnnouncements = [
+  { id: "ANN-01", career: "Information Systems", title: "2026-2027 Syllabus Repository Indexed", updatedAt: "2026-11-30" },
+  { id: "ANN-02", career: "Software Architecture", title: "C4 Model & AWS Multi-AZ Guidelines Published", updatedAt: "2026-11-30" }
+];
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Centralis — Astro Jamstack PoC (CENT-36)</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #0f172a; }
+      .badge { background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; }
+      .card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 1rem; margin-top: 1rem; }
+      button { background: #0284c7; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <span class="badge">Zero-JS Static HTML + Islands Architecture</span>
+    <h1>Centralis Institutional Portal (Astro PoC)</h1>
+    <p>Rendered statically at build time from Headless CMS feed:</p>
+
+    {cmsAnnouncements.map((item) => (
+      <div class="card">
+        <strong>[{item.id}] {item.title}</strong>
+        <p>Faculty Career: {item.career} | Published: {item.updatedAt}</p>
+      </div>
+    ))}
+
+    <div class="card">
+      <h3>Interactive Island (Client-Side Hydration)</h3>
+      <button id="check-status-btn">Verify Institutional Domain (@uce.edu.ec)</button>
+      <p id="island-output">Status: Static HTML loaded with 0 KB JS overhead.</p>
+    </div>
+
+    <script>
+      const btn = document.getElementById("check-status-btn");
+      const output = document.getElementById("island-output");
+      btn?.addEventListener("click", () => {
+        output!.textContent = "Verified: @uce.edu.ec OIDC policy active (Hydrated Island).";
+      });
+    </script>
+  </body>
+</html>

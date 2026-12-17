@@ -1,0 +1,12 @@
+{
+  "name": "centralis-poc-astro-jamstack",
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev --port 4321",
+    "build": "astro build"
+  },
+  "dependencies": {
+    "astro": "^4.15.0"
+  }
+}

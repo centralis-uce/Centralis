@@ -1,0 +1,55 @@
+{
+    "name":  "@centralis/desktop",
+    "private":  true,
+    "author":  "Centralis Team \u003ccentralis@uce.edu.ec\u003e",
+    "version":  "0.1.0",
+    "description":  "Centralis Native Desktop Client (Electron wrapper for Windows .exe and Linux .AppImage/.sh)",
+    "main":  "main.js",
+    "scripts":  {
+                    "build:web":  "npm --prefix ../web install \u0026\u0026 npm --prefix ../web run build -- --base=./ --outDir ../desktop/dist/web",
+                    "start":  "npm run build:web \u0026\u0026 electron .",
+                    "pack:win":  "npm run build:web \u0026\u0026 electron-builder --win nsis --x64",
+                    "pack:linux":  "npm run build:web \u0026\u0026 electron-builder --linux AppImage"
+                },
+    "build":  {
+                  "appId":  "ec.edu.uce.centralis.desktop",
+                  "productName":  "Centralis",
+                  "directories":  {
+                                      "output":  "release"
+                                  },
+                  "files":  [
+                                "main.js",
+                                "preload.js",
+                                "dist/web/**/*"
+                            ],
+                  "win":  {
+                              "target":  [
+                                             {
+                                                 "target":  "nsis",
+                                                 "arch":  [
+                                                              "x64"
+                                                          ]
+                                             }
+                                         ],
+                              "artifactName":  "Centralis-Setup-${version}.${ext}",
+                              "signAndEditExecutable":  false
+                          },
+                  "nsis":  {
+                               "oneClick":  false,
+                               "allowToChangeInstallationDirectory":  true,
+                               "createDesktopShortcut":  true,
+                               "createStartMenuShortcut":  true
+                           },
+                  "linux":  {
+                                "target":  [
+                                               "AppImage"
+                                           ],
+                                "category":  "Education",
+                                "artifactName":  "Centralis-${version}.${ext}"
+                            }
+              },
+    "devDependencies":  {
+                            "electron":  "^33.2.1",
+                            "electron-builder":  "^25.1.8"
+                        }
+}

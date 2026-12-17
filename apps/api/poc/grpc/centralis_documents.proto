@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package centralis.indexer.v1;
+
+service DocumentIndexer {
+  rpc IndexDocument (IndexRequest) returns (IndexResponse);
+  rpc CheckHealth (HealthRequest) returns (HealthResponse);
+}
+
+message IndexRequest {
+  string document_id = 1;
+  string owner_id = 2;
+  string title = 3;
+  bytes content_preview = 4;
+}
+
+message IndexResponse {
+  string document_id = 1;
+  string status = 2;
+  int32 chunk_count = 3;
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  string status = 1;
+}

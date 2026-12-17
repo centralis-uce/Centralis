@@ -1,0 +1,4 @@
+# Active with SPRING_PROFILES_ACTIVE=postgres. The secret has no default on purpose.
+app:
+  auth:
+    token-secret: ${AUTH_TOKEN_SECRET}

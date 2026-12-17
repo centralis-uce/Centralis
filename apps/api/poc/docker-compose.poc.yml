@@ -1,0 +1,12 @@
+# Local PostgreSQL for the CENT-49 PoC only (the team compose file is CENT-51).
+# Usage: POC_DB_PASSWORD=<any-local-password> docker compose -f docker-compose.poc.yml up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: centralis-poc-postgres
+    environment:
+      POSTGRES_USER: centralis
+      POSTGRES_PASSWORD: ${POC_DB_PASSWORD:?Set POC_DB_PASSWORD before starting}
+      POSTGRES_DB: centralis_poc
+    ports:
+      - "5433:5432"

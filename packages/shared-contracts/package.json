@@ -1,0 +1,22 @@
+{
+  "name": "@centralis/shared-contracts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.cjs",
+  "module": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js",
+      "require": "./src/index.cjs"
+    },
+    "./rules.json": "./src/rules.json"
+  },
+  "scripts": {
+    "build": "node -e \"console.log('shared-contracts built')\"",
+    "lint": "node -e \"import('fs').then(fs => { JSON.parse(fs.readFileSync('./src/rules.json', 'utf8')); console.log('shared-contracts lint ok'); })\"",
+    "test": "node -e \"import('fs').then(fs => { const r = JSON.parse(fs.readFileSync('./src/rules.json', 'utf8')); if (!r.maxPdfSizeBytes) process.exit(1); console.log('shared-contracts test ok'); })\""
+  }
+}
