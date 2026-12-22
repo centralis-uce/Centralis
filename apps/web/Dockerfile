@@ -1,26 +1,32 @@
-# Stage 1: Build static React/Vite bundle
+﻿# Stage 1: Build static React/Vite bundle from monorepo root
 FROM node:20-alpine AS builder
 WORKDIR /app
 
-COPY package*.json ./
-RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+# Copy workspace manifests
+COPY package.json package-lock.json* ./
+COPY apps/web/package.json ./apps/web/
+COPY packages/ ./packages/
 
-COPY . .
+# Install workspace dependencies
+RUN npm ci || npm install
+
+# Copy web source
+COPY apps/web/ ./apps/web/
 
 ARG VITE_APP_ENV=production
-ARG VITE_API_URL=http://localhost:8080/api/v1
+ARG VITE_API_URL=/api/v1
 ARG VITE_ALLOWED_DOMAIN=uce.edu.ec
 
 ENV VITE_APP_ENV=$VITE_APP_ENV
 ENV VITE_API_URL=$VITE_API_URL
 ENV VITE_ALLOWED_DOMAIN=$VITE_ALLOWED_DOMAIN
 
-RUN npm run build
+RUN npm run build --workspace=@centralis/web
 
-# Stage 2: Serve only compiled dist/ artifacts via Nginx (no src/ or node_modules/)
+# Stage 2: Serve compiled dist/ via Nginx
 FROM nginx:1.27-alpine AS runner
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=builder /app/dist /usr/share/nginx/html
+COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/apps/web/dist /usr/share/nginx/html
 
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]

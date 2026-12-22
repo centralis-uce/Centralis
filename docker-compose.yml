@@ -64,8 +64,8 @@
   web:
     image: ${DOCKERHUB_USERNAME:-bryanflores001}/centralis-web:${IMAGE_TAG:-qa}
     build:
-      context: ./apps/web
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: ./apps/web/Dockerfile
       args:
         VITE_APP_ENV: ${VITE_APP_ENV:-production}
         VITE_API_URL: ${VITE_API_URL:-/api/v1}
@@ -87,3 +87,4 @@ volumes:
 networks:
   centralis-net:
     driver: bridge
+
