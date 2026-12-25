@@ -165,7 +165,6 @@
         {
           "name": "ChromaDB RAG Health",
           "request": {
-            "auth": { "type": "noauth" },
             "method": "GET",
             "url": "{{baseUrl}}/api/v1/ai/health"
           }
