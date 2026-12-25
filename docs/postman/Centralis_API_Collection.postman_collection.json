@@ -1,0 +1,259 @@
+{
+  "info": {
+    "name": "Centralis API — Full Multi-Protocol Collection",
+    "_postman_id": "c7f3a1c2-9b4a-4e8d-8e2a-centralis-v1",
+    "description": "Complete Postman v2.1 collection for Centralis (Health, Auth, Documents, Quota, Subjects, AI RAG, Webhooks, GraphQL, SOAP, Admin, and Sentry/RateLimit verification).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Health & Observability",
+      "item": [
+        {
+          "name": "Actuator Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/actuator/health"
+          }
+        },
+        {
+          "name": "OpenAPI 3 JSON Spec",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/v3/api-docs"
+          }
+        },
+        {
+          "name": "Swagger UI",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/swagger-ui.html"
+          }
+        },
+        {
+          "name": "Sentry Controlled 500 Diagnostic",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/ops/sentry-test"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Auth",
+      "item": [
+        {
+          "name": "Register (@uce.edu.ec)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"fullName\": \"Bryan Flores\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login (Auto-saves {{token}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.token) { pm.environment.set('token', json.token); }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Documents & Quota",
+      "item": [
+        {
+          "name": "Upload PDF Document",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": "" },
+                { "key": "title", "value": "Centralis Architecture Guide", "type": "text" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/documents"
+          }
+        },
+        {
+          "name": "List Documents",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/documents?page=0&size=20"
+          }
+        },
+        {
+          "name": "Get Storage Quota",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/documents/quota"
+          }
+        },
+        {
+          "name": "Soft-Delete Document",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/documents/{{documentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Subjects",
+      "item": [
+        {
+          "name": "List Subjects",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/subjects"
+          }
+        },
+        {
+          "name": "Create Subject",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Web Programming\",\n  \"code\": \"ISW-701\"\n}"
+            },
+            "url": "{{baseUrl}}/api/subjects"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. AI & ChromaDB RAG",
+      "item": [
+        {
+          "name": "ChromaDB RAG Health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/ai/health"
+          }
+        },
+        {
+          "name": "Execute RAG Query",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prompt\": \"Summarize Centralis architecture\",\n  \"topK\": 3,\n  \"useMcp\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/ai/rag-query"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Webhooks",
+      "item": [
+        {
+          "name": "Webhook Status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/webhooks/status"
+          }
+        },
+        {
+          "name": "Trigger Document Webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Webhook-Secret", "value": "{{webhookSecret}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event\": \"DOCUMENT_INDEXED\",\n  \"documentId\": \"{{documentId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/webhooks/documents"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Multi-Protocol (GraphQL & SOAP)",
+      "item": [
+        {
+          "name": "GraphQL — Quota & Documents",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "{\n  quota {\n    maxDocuments\n    usedDocuments\n    maxBytes\n    usedBytes\n  }\n  documents {\n    id\n    title\n    fileName\n    status\n  }\n}",
+                "variables": ""
+              }
+            },
+            "url": "{{baseUrl}}/graphql"
+          }
+        },
+        {
+          "name": "SOAP — GetQuotaStatusRequest",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "text/xml" }],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  <soap:Body>\n    <GetQuotaStatusRequest/>\n  </soap:Body>\n</soap:Envelope>"
+            },
+            "url": "{{baseUrl}}/api/soap/quota"
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Admin",
+      "item": [
+        {
+          "name": "List Users (Admin)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/users"
+          }
+        }
+      ]
+    }
+  ]
+}
