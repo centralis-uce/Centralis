@@ -11,6 +11,7 @@
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - centralis_pgdata:/var/lib/postgresql/data
+      - ./infra/db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-centralis_user} -d ${POSTGRES_DB:-centralis_db}"]
       interval: 10s
@@ -46,6 +47,8 @@
       POSTGRES_HOST: postgres
       CHROMA_HOST: chromadb
       CHROMA_PORT: 8000
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-development}
     ports:
       - "${API_PORT:-8080}:8080"
     depends_on:
@@ -87,4 +90,3 @@ volumes:
 networks:
   centralis-net:
     driver: bridge
-
