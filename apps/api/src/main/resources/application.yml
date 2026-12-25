@@ -21,6 +21,10 @@ app:
     dir: ${STORAGE_DIR:./storage}
   swagger:
     protect: ${SWAGGER_PROTECT:false}
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    auth-per-minute: ${RATE_LIMIT_AUTH_PER_MINUTE:20}
+    api-per-minute: ${RATE_LIMIT_API_PER_MINUTE:60}
   webhook:
     secret: ${WEBHOOK_SECRET:centralis-dev-webhook-secret}
   cors:
