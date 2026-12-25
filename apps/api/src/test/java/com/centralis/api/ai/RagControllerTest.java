@@ -25,17 +25,19 @@ class RagControllerTest {
   @Autowired private TokenService tokenService;
 
   @Test
-  void requiresAuthenticationForRagQuery() throws Exception {
+  void requiresAuthenticationForRagQueryAndHealth() throws Exception {
     mockMvc
         .perform(
             post("/api/v1/ai/rag-query")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"prompt\":\"Summarize architecture\"}"))
         .andExpect(status().isUnauthorized());
+
+    mockMvc.perform(get("/api/v1/ai/health")).andExpect(status().isUnauthorized());
   }
 
   @Test
-  void rejectsBlankPrompt() throws Exception {
+  void rejectsBlankAndOversizedPrompts() throws Exception {
     String token = tokenService.issue(UUID.randomUUID());
     mockMvc
         .perform(
@@ -44,10 +46,19 @@ class RagControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"prompt\":\"   \"}"))
         .andExpect(status().isBadRequest());
+
+    String oversized = "a".repeat(2001);
+    mockMvc
+        .perform(
+            post("/api/v1/ai/rag-query")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"prompt\":\"" + oversized + "\"}"))
+        .andExpect(status().isBadRequest());
   }
 
   @Test
-  void executesEndToEndRagQueryWithUploadedPdf() throws Exception {
+  void executesEndToEndRagQueryWithUploadedPdfAndMcpContext() throws Exception {
     String token = tokenService.issue(UUID.randomUUID());
     MockMultipartFile pdf =
         new MockMultipartFile(
@@ -73,8 +84,12 @@ class RagControllerTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.citations[0].title").value("Spring Architecture Guide"))
         .andExpect(jsonPath("$.useMcp").value(true))
+        .andExpect(jsonPath("$.mcpContext.usedDocuments").value(1))
         .andExpect(jsonPath("$.answer").isNotEmpty());
 
-    mockMvc.perform(get("/api/v1/ai/health")).andExpect(status().isOk());
+    mockMvc
+        .perform(get("/api/v1/ai/health").header("Authorization", "Bearer " + token))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").isNotEmpty());
   }
 }
