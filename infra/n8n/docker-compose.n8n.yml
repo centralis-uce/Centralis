@@ -1,0 +1,31 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:1.78.1
+    container_name: centralis-n8n
+    ports:
+      - "${N8N_PORT:-5678}:5678"
+    environment:
+      N8N_HOST: ${N8N_HOST:-localhost}
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: ${N8N_PROTOCOL:-http}
+      WEBHOOK_URL: ${WEBHOOK_URL:-http://localhost:5678/}
+      GENERIC_TIMEZONE: ${GENERIC_TIMEZONE:-America/Guayaquil}
+      CENTRALIS_API_BASE_URL: ${CENTRALIS_API_BASE_URL:-http://host.docker.internal:8080}
+      CENTRALIS_RAG_ENDPOINT: ${CENTRALIS_RAG_ENDPOINT:-/api/v1/ai/rag-query}
+      CENTRALIS_WEBHOOK_SECRET: ${CENTRALIS_WEBHOOK_SECRET:-change-me-webhook-secret}
+      N8N_SECURE_COOKIE: "false"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./workflows:/workflows:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5678/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  n8n_data:
