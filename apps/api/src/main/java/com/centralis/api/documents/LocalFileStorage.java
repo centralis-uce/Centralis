@@ -29,6 +29,15 @@ public class LocalFileStorage {
     }
   }
 
+  public byte[] read(UUID ownerId, UUID documentId) {
+    try {
+      Path target = resolve(ownerId, documentId);
+      return Files.exists(target) ? Files.readAllBytes(target) : new byte[0];
+    } catch (IOException ignored) {
+      return new byte[0];
+    }
+  }
+
   public void delete(UUID ownerId, UUID documentId) {
     try {
       Files.deleteIfExists(resolve(ownerId, documentId));

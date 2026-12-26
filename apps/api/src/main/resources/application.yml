@@ -19,6 +19,8 @@ app:
     max-bytes: ${QUOTA_MAX_BYTES:104857600}
   storage:
     dir: ${STORAGE_DIR:./storage}
+  chroma:
+    url: http://${CHROMA_HOST:localhost}:${CHROMA_PORT:8000}
   swagger:
     protect: ${SWAGGER_PROTECT:false}
   rate-limit:
