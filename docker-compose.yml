@@ -47,8 +47,11 @@
       POSTGRES_HOST: postgres
       CHROMA_HOST: chromadb
       CHROMA_PORT: 8000
+      STORAGE_DIR: /app/storage
       SENTRY_DSN: ${SENTRY_DSN:-}
       SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-development}
+    volumes:
+      - centralis_storage:/app/storage
     ports:
       - "${API_PORT:-8080}:8080"
     depends_on:
@@ -86,6 +89,7 @@
 volumes:
   centralis_pgdata:
   centralis_chromadata:
+  centralis_storage:
 
 networks:
   centralis-net:
