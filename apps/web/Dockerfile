@@ -1,4 +1,4 @@
-﻿# Stage 1: Build static React/Vite bundle from monorepo root
+# Stage 1: Build static React/Vite bundle from monorepo root
 FROM node:20-alpine AS builder
 WORKDIR /app
 
@@ -8,7 +8,7 @@ COPY apps/web/package.json ./apps/web/
 COPY packages/ ./packages/
 
 # Install workspace dependencies
-RUN npm ci || npm install
+RUN npm ci
 
 # Copy web source
 COPY apps/web/ ./apps/web/
