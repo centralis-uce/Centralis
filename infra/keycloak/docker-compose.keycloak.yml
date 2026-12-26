@@ -1,0 +1,47 @@
+services:
+  realm-init:
+    image: alpine:3.20
+    environment:
+      CENTRALIS_WEB_ORIGIN: ${CENTRALIS_WEB_ORIGIN:?CENTRALIS_WEB_ORIGIN is required}
+      CENTRALIS_TEST_USER_PASSWORD: ${CENTRALIS_TEST_USER_PASSWORD:?CENTRALIS_TEST_USER_PASSWORD is required}
+    volumes:
+      - ./centralis-realm.json:/template/centralis-realm.json:ro
+      - keycloak_import:/import
+    command:
+      - sh
+      - -c
+      - |
+        sed \
+          -e "s|\$${CENTRALIS_WEB_ORIGIN}|$${CENTRALIS_WEB_ORIGIN}|g" \
+          -e "s|\$${CENTRALIS_TEST_USER_PASSWORD}|$${CENTRALIS_TEST_USER_PASSWORD}|g" \
+          /template/centralis-realm.json > /import/centralis-realm.json
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: centralis-keycloak
+    depends_on:
+      realm-init:
+        condition: service_completed_successfully
+    command:
+      - start-dev
+      - --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-change-me-admin-password}
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME_STRICT: "false"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "${KEYCLOAK_PORT:-8180}:8080"
+    volumes:
+      - keycloak_import:/opt/keycloak/data/import:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\r\nhost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q 'UP' <&3"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  keycloak_import:
