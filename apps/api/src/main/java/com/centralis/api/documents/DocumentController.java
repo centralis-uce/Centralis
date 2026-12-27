@@ -1,5 +1,6 @@
 package com.centralis.api.documents;
 
+import com.centralis.api.activity.ActivityLogService;
 import com.centralis.api.auth.BearerAuth;
 import io.swagger.v3.oas.annotations.Parameter;
 import java.util.List;
@@ -26,7 +27,16 @@ public class DocumentController {
   private final DocumentService documentService;
   private final BearerAuth bearerAuth;
 
-  public DocumentController(DocumentService documentService, BearerAuth bearerAuth) {
+  private final QuotaCache quotaCache;
+  private final ActivityLogService activity;
+
+  public DocumentController(
+      DocumentService documentService,
+      BearerAuth bearerAuth,
+      QuotaCache quotaCache,
+      ActivityLogService activity) {
+    this.quotaCache = quotaCache;
+    this.activity = activity;
     this.documentService = documentService;
     this.bearerAuth = bearerAuth;
   }
@@ -39,7 +49,10 @@ public class DocumentController {
       @RequestParam(value = "title", required = false) String title,
       @RequestParam(value = "subjectId", required = false) UUID subjectId) {
     var userId = bearerAuth.requireUserId(authorization);
-    return DocumentResponse.from(documentService.upload(userId, file, title, subjectId));
+    var saved = DocumentResponse.from(documentService.upload(userId, file, title, subjectId));
+    quotaCache.evict(userId);
+    activity.record(userId, "DOCUMENT_UPLOADED", saved.id());
+    return saved;
   }
 
   @GetMapping
@@ -63,11 +76,14 @@ public class DocumentController {
       @PathVariable("id") UUID id) {
     var userId = bearerAuth.requireUserId(authorization);
     documentService.softDelete(userId, id);
+    quotaCache.evict(userId);
+    activity.record(userId, "DOCUMENT_DELETED", id);
   }
 
   @GetMapping("/quota")
   public QuotaStatus quota(
       @Parameter(hidden = true) @RequestHeader(value = AUTH, required = false) String authorization) {
-    return documentService.quota(bearerAuth.requireUserId(authorization));
+    var userId = bearerAuth.requireUserId(authorization);
+    return quotaCache.get(userId, () -> documentService.quota(userId));
   }
 }
