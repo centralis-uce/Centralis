@@ -2,6 +2,13 @@ server:
   port: ${PORT:8080}
 
 spring:
+  data:
+    redis:
+      url: ${REDIS_URL:redis://localhost:6379}
+      timeout: 2s
+      connect-timeout: 2s
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27017/centralis?serverSelectionTimeoutMS=2000}
   application:
     name: centralis-api
   servlet:
@@ -44,6 +51,11 @@ springdoc:
     tags-sorter: alpha
 
 management:
+  health:
+    redis:
+      enabled: false
+    mongo:
+      enabled: false
   endpoints:
     web:
       exposure:
