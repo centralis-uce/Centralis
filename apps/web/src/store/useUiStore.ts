@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 export type RepositoryMode = 'PERSONAL' | 'FACULTY';
 export type AppView = 'landing' | 'auth' | 'workspace';
-export type WorkspaceTab = 'library' | 'chat' | 'quizzes' | 'upload' | 'account';
+export type WorkspaceTab = 'library' | 'chat' | 'quizzes' | 'upload' | 'status' | 'account';
 
 interface UiState {
   activeView: AppView;

@@ -9,7 +9,7 @@ import tseslint from 'typescript-eslint';
  * Enforces single quotes, semicolons, camelCase naming, and React Hooks rules.
  */
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules'] },
+  { ignores: ['dist', 'node_modules', 'public/mfe-status', 'storybook-static'] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx,js,jsx}'],
