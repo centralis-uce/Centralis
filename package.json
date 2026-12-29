@@ -10,7 +10,8 @@
     "build": "turbo run build",
     "test": "turbo run test",
     "lint": "turbo run lint",
-    "dev": "turbo run dev --parallel"
+    "dev": "turbo run dev --parallel",
+    "storybook": "npm run storybook --workspace=@centralis/web"
   },
   "devDependencies": {
     "turbo": "^2.3.0"
