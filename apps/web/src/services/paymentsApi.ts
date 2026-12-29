@@ -56,3 +56,28 @@ export const refundPaymentReceipt = async (receiptId: string): Promise<PaymentRe
   );
   return data;
 };
+
+export const downloadReceiptText = (receipt: PaymentReceiptResponse): void => {
+  const content = [
+    'CENTRALIS - PAYMENT RECEIPT',
+    `Receipt Number: ${receipt.number}`,
+    `Status: ${receipt.status}`,
+    `Plan: ${receipt.planId}`,
+    `Amount: $${receipt.amount} ${receipt.currency}`,
+    `Provider: ${receipt.provider}`,
+    `Reference: ${receipt.providerReference ?? 'N/A'}`,
+    `Customer: ${receipt.customerEmail}`,
+    `Issued At: ${receipt.issuedAt}`,
+    receipt.refundedAt ? `Refunded At: ${receipt.refundedAt}` : ''
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${receipt.number}.txt`;
+  link.click();
+  URL.revokeObjectURL(url);
+};

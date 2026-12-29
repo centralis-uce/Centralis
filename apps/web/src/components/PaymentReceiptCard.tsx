@@ -1,5 +1,5 @@
 import React from 'react';
-import type { PaymentReceiptResponse } from '../services/paymentsApi';
+import { downloadReceiptText, type PaymentReceiptResponse } from '../services/paymentsApi';
 
 interface PaymentReceiptCardProps {
   receipt: PaymentReceiptResponse;
@@ -15,30 +15,10 @@ export const PaymentReceiptCard: React.FC<PaymentReceiptCardProps> = ({
   onRefund,
   isRefunding = false
 }) => {
-  const handleDownload = () => {
-    const content = [
-      'CENTRALIS - PAYMENT RECEIPT',
-      `Receipt Number: ${receipt.number}`,
-      `Status: ${receipt.status}`,
-      `Plan: ${receipt.planId}`,
-      `Amount: $${receipt.amount} ${receipt.currency}`,
-      `Provider: ${receipt.provider}`,
-      `Reference: ${receipt.providerReference ?? 'N/A'}`,
-      `Customer: ${receipt.customerEmail}`,
-      `Issued At: ${receipt.issuedAt}`,
-      receipt.refundedAt ? `Refunded At: ${receipt.refundedAt}` : ''
-    ]
-      .filter(Boolean)
-      .join('\n');
-
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${receipt.number}.txt`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
+  const badgeStyle =
+    receipt.status === 'REFUNDED'
+      ? 'bg-amber-100 text-amber-800'
+      : 'bg-emerald-100 text-emerald-700';
 
   return (
     <div className="bg-white border border-stone rounded-xl p-4 space-y-3 text-left">
@@ -49,13 +29,7 @@ export const PaymentReceiptCard: React.FC<PaymentReceiptCardProps> = ({
           </p>
           <p className="text-sm font-bold text-textMain">{receipt.number}</p>
         </div>
-        <span
-          className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-            receipt.status === 'REFUNDED'
-              ? 'bg-amber-100 text-amber-800'
-              : 'bg-emerald-100 text-emerald-700'
-          }`}
-        >
+        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeStyle}`}>
           {receipt.status}
         </span>
       </div>
@@ -84,7 +58,7 @@ export const PaymentReceiptCard: React.FC<PaymentReceiptCardProps> = ({
       <div className="flex flex-wrap gap-2 pt-1">
         <button
           type="button"
-          onClick={handleDownload}
+          onClick={() => downloadReceiptText(receipt)}
           className="px-3 py-1.5 rounded-lg bg-terracotta hover:bg-terracottaDark text-white text-xs font-semibold transition"
         >
           Download Receipt
