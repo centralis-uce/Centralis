@@ -3,6 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { checkoutRequestSchema, type PlanOption } from '../data/paymentSchema';
 import {
   createCheckoutSession,
+  createSimulatedReceipt,
   getCheckoutSessionStatus,
   getPaymentReceipt,
   refundPaymentReceipt,
@@ -22,20 +23,12 @@ export function useCheckoutFlow(onReceiptIssued?: (receipt: PaymentReceiptRespon
 
   const checkoutMutation = useMutation({
     mutationFn: createCheckoutSession,
-    onSuccess: (data) => {
-      setValidationError(null);
-      setSession(data);
-    }
+    onSuccess: (data) => { setValidationError(null); setSession(data); }
   });
-
   const statusMutation = useMutation({
     mutationFn: getCheckoutSessionStatus,
-    onSuccess: (data) => {
-      setSession(data);
-      if (data.status === 'PAID') upgradeToPro();
-    }
+    onSuccess: (data) => { setSession(data); if (data.status === 'PAID') upgradeToPro(); }
   });
-
   const receiptQuery = useQuery({
     queryKey: ['payment-receipt', session?.receiptId],
     queryFn: async () => {
@@ -45,13 +38,9 @@ export function useCheckoutFlow(onReceiptIssued?: (receipt: PaymentReceiptRespon
     },
     enabled: Boolean(session?.receiptId && session?.status === 'PAID')
   });
-
   const refundMutation = useMutation({
     mutationFn: refundPaymentReceipt,
-    onSuccess: (updated) => {
-      setFallbackReceipt(updated);
-      onReceiptIssued?.(updated);
-    }
+    onSuccess: (updated) => { setFallbackReceipt(updated); onReceiptIssued?.(updated); }
   });
 
   const startCheckout = () => {
@@ -66,19 +55,7 @@ export function useCheckoutFlow(onReceiptIssued?: (receipt: PaymentReceiptRespon
 
   const confirmLocalSandbox = () => {
     upgradeToPro();
-    const simulated: PaymentReceiptResponse = {
-      receiptId: 'local-sandbox-receipt',
-      number: 'CENT-SANDBOX1',
-      status: 'PAID',
-      planId: 'PRO_MONTHLY',
-      amount: '4.99',
-      currency: 'USD',
-      provider: method,
-      providerReference: 'cs_test_local_sandbox',
-      customerEmail: user?.email ?? 'student@uce.edu.ec',
-      issuedAt: new Date().toISOString(),
-      refundedAt: null
-    };
+    const simulated = createSimulatedReceipt(method, user?.email ?? 'student@uce.edu.ec');
     setFallbackReceipt(simulated);
     onReceiptIssued?.(simulated);
   };
@@ -95,20 +72,8 @@ export function useCheckoutFlow(onReceiptIssued?: (receipt: PaymentReceiptRespon
   const step = activeReceipt || session?.status === 'PAID' ? 3 : session ? 2 : 1;
 
   return {
-    selectedPlan,
-    setSelectedPlan,
-    method,
-    setMethod,
-    validationError,
-    setValidationError,
-    session,
-    activeReceipt,
-    step,
-    checkoutMutation,
-    statusMutation,
-    refundMutation,
-    startCheckout,
-    confirmLocalSandbox,
-    reset
+    selectedPlan, setSelectedPlan, method, setMethod, validationError, setValidationError,
+    session, activeReceipt, step, checkoutMutation, statusMutation, refundMutation,
+    startCheckout, confirmLocalSandbox, reset
   };
 }

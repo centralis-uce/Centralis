@@ -81,3 +81,20 @@ export const downloadReceiptText = (receipt: PaymentReceiptResponse): void => {
   link.click();
   URL.revokeObjectURL(url);
 };
+
+export const createSimulatedReceipt = (
+  provider: 'stripe' | 'paypal',
+  customerEmail: string
+): PaymentReceiptResponse => ({
+  receiptId: 'local-sandbox-receipt',
+  number: 'CENT-SANDBOX1',
+  status: 'PAID',
+  planId: 'PRO_MONTHLY',
+  amount: '4.99',
+  currency: 'USD',
+  provider,
+  providerReference: 'cs_test_local_sandbox',
+  customerEmail,
+  issuedAt: new Date().toISOString(),
+  refundedAt: null
+});
