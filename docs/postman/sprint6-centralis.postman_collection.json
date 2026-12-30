@@ -1,0 +1,62 @@
+{
+  "info": {
+    "name": "Sprint 6 - Payments & Activity",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "POST Checkout Session",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+        "url": "{{baseUrl}}/api/payments/checkout-sessions",
+        "body": { "mode": "raw", "raw": "{\n  \"planId\": \"pro\"\n}" }
+      }
+    },
+    {
+      "name": "GET Checkout Session",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+        "url": "{{baseUrl}}/api/payments/checkout-sessions/{{sessionId}}"
+      }
+    },
+    {
+      "name": "GET Receipt",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+        "url": "{{baseUrl}}/api/payments/receipts/{{receiptId}}"
+      }
+    },
+    {
+      "name": "POST Refund Receipt",
+      "request": {
+        "method": "POST",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+        "url": "{{baseUrl}}/api/payments/receipts/{{receiptId}}/refund"
+      }
+    },
+    {
+      "name": "POST Stripe Webhook",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Stripe-Signature", "value": "{{stripeSig}}" }
+        ],
+        "url": "{{baseUrl}}/api/payments/webhooks/stripe",
+        "body": { "mode": "raw", "raw": "{}" }
+      }
+    },
+    {
+      "name": "GET Activity Log",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+        "url": "{{baseUrl}}/api/activity"
+      }
+    }
+  ]
+}
