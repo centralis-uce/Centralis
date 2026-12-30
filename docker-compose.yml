@@ -3,6 +3,8 @@ services:
     image: postgres:15-alpine
     container_name: centralis-postgres
     restart: unless-stopped
+    mem_limit: 256m
+    memswap_limit: 512m
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-centralis_db}
       POSTGRES_USER: ${POSTGRES_USER:-centralis_user}
@@ -24,6 +26,8 @@ services:
     image: chromadb/chroma:0.5.23
     container_name: centralis-chroma
     restart: unless-stopped
+    mem_limit: 384m
+    memswap_limit: 768m
     volumes:
       - centralis_chromadata:/data
     ports:
@@ -35,6 +39,8 @@ services:
     image: redis:7-alpine
     container_name: centralis-redis
     restart: unless-stopped
+    mem_limit: 96m
+    memswap_limit: 192m
     command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
     networks:
       - centralis-net
@@ -43,6 +49,8 @@ services:
     image: mongo:7
     container_name: centralis-mongo
     restart: unless-stopped
+    mem_limit: 384m
+    memswap_limit: 768m
     command: ["mongod", "--wiredTigerCacheSizeGB", "0.25"]
     volumes:
       - centralis_mongodata:/data/db
@@ -56,6 +64,8 @@ services:
       dockerfile: Dockerfile
     container_name: centralis-api
     restart: unless-stopped
+    mem_limit: 640m
+    memswap_limit: 1024m
     env_file:
       - .env
     environment:
@@ -63,6 +73,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-centralis_db}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-centralis_user}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--Xmx384m -Xms128m}
       POSTGRES_HOST: postgres
       CHROMA_HOST: chromadb
       CHROMA_PORT: 8000
@@ -103,6 +114,8 @@ services:
         VITE_ALLOWED_DOMAIN: ${VITE_ALLOWED_DOMAIN:-uce.edu.ec}
     container_name: centralis-web
     restart: unless-stopped
+    mem_limit: 128m
+    memswap_limit: 256m
     ports:
       - "${WEB_PORT:-80}:80"
     depends_on:
