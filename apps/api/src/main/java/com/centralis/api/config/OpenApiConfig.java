@@ -20,8 +20,9 @@ public class OpenApiConfig {
     Info info =
         new Info()
             .title("Centralis API")
-            .version("0.3.0")
-            .description("Centralis Sprint 3 API: Auth, RBAC, Documents, Subjects, GraphQL & Webhooks.");
+            .version("0.4.0")
+            .description("Centralis Sprint 6 API: Auth, Documents, Subjects, AI, Activity, Payments,"
+                    + " GraphQL, SOAP & Webhooks.");
     SecurityScheme bearer =
         new SecurityScheme()
             .type(SecurityScheme.Type.HTTP)
@@ -41,7 +42,11 @@ public class OpenApiConfig {
                 (path, item) -> {
                   if (path.startsWith("/api/documents")
                       || path.startsWith("/api/subjects")
-                      || path.startsWith("/api/admin")) {
+                      || path.startsWith("/api/admin")
+                      || path.startsWith("/api/v1/ai")
+                      || path.startsWith("/api/ops")
+                      || (path.startsWith("/api/payments")
+                          && !path.startsWith("/api/payments/webhooks"))) {
                     item.readOperations()
                         .forEach(op -> op.addSecurityItem(new SecurityRequirement().addList(BEARER)));
                   }

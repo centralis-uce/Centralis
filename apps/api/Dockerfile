@@ -12,7 +12,7 @@ RUN mvn clean package -DskipTests -B
 FROM eclipse-temurin:17-jre-alpine AS runner
 WORKDIR /app
 
-RUN addgroup -S spring && adduser -S spring -G spring
+RUN addgroup -S spring && adduser -S spring -G spring && mkdir -p /app/storage && chown -R spring:spring /app/storage
 COPY --from=builder /app/target/*.jar app.jar
 USER spring:spring
 

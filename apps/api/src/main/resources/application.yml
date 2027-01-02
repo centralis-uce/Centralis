@@ -2,6 +2,13 @@ server:
   port: ${PORT:8080}
 
 spring:
+  data:
+    redis:
+      url: ${REDIS_URL:redis://localhost:6379}
+      timeout: 2s
+      connect-timeout: 2s
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27017/centralis?serverSelectionTimeoutMS=2000}
   application:
     name: centralis-api
   servlet:
@@ -12,17 +19,24 @@ spring:
 app:
   auth:
     allowed-domain: ${ALLOWED_EMAIL_DOMAIN:uce.edu.ec}
-    token-secret: ${AUTH_TOKEN_SECRET:dev-only-secret-change-me-in-production}
+    token-secret: ${AUTH_TOKEN_SECRET}
     token-ttl-minutes: ${AUTH_TOKEN_TTL_MINUTES:720}
   quota:
     max-documents: ${QUOTA_MAX_DOCUMENTS:20}
     max-bytes: ${QUOTA_MAX_BYTES:104857600}
   storage:
     dir: ${STORAGE_DIR:./storage}
+  chroma:
+    url: http://${CHROMA_HOST:localhost}:${CHROMA_PORT:8000}
   swagger:
     protect: ${SWAGGER_PROTECT:false}
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    auth-per-minute: ${RATE_LIMIT_AUTH_PER_MINUTE:10}
+    api-per-minute: ${RATE_LIMIT_API_PER_MINUTE:60}
+    trust-proxy-headers: ${RATE_LIMIT_TRUST_PROXY_HEADERS:false}
   webhook:
-    secret: ${WEBHOOK_SECRET:centralis-dev-webhook-secret}
+    secret: ${WEBHOOK_SECRET}
   cors:
     allowed-origins: "${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://localhost,https://localhost,capacitor://localhost,tauri://localhost,http://tauri.localhost,http://centralis-web-qa-279204838745.s3-website-us-east-1.amazonaws.com,http://centralis-web-prod-279204838745.s3-website-us-east-1.amazonaws.com}"
 
@@ -37,7 +51,18 @@ springdoc:
     tags-sorter: alpha
 
 management:
+  health:
+    redis:
+      enabled: false
+    mongo:
+      enabled: false
   endpoints:
     web:
       exposure:
         include: health,info
+
+sentry:
+  dsn: ${SENTRY_DSN:}
+  environment: ${SENTRY_ENVIRONMENT:development}
+  traces-sample-rate: ${SENTRY_TRACES_SAMPLE_RATE:0.2}
+  send-default-pii: false

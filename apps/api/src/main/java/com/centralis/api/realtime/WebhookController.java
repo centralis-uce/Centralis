@@ -26,7 +26,7 @@ public class WebhookController {
   private final NotificationBroadcaster broadcaster;
 
   public WebhookController(
-      @Value("${app.webhook.secret:centralis-dev-webhook-secret}") String webhookSecret,
+      @Value("${app.webhook.secret}") String webhookSecret,
       NotificationBroadcaster broadcaster) {
     this.webhookSecret = webhookSecret;
     this.broadcaster = broadcaster;
