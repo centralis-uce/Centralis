@@ -1,0 +1,61 @@
+{
+  "realm": "centralis",
+  "displayName": "Centralis SSO",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "roles": {
+    "realm": [
+      {
+        "name": "USER",
+        "description": "Standard Centralis platform user"
+      },
+      {
+        "name": "ADMIN",
+        "description": "Centralis platform administrator"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "centralis-web",
+      "name": "Centralis Web Client",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "protocol": "openid-connect",
+      "redirectUris": [
+        "${CENTRALIS_WEB_ORIGIN}/*"
+      ],
+      "webOrigins": [
+        "${CENTRALIS_WEB_ORIGIN}"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "testuser",
+      "email": "testuser@centralis.uce.edu.ec",
+      "emailVerified": true,
+      "firstName": "Centralis",
+      "lastName": "Tester",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${CENTRALIS_TEST_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "USER"
+      ]
+    }
+  ]
+}

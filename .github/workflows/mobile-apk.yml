@@ -1,4 +1,4 @@
-﻿name: Build Mobile APK
+name: Build Mobile APK
 
 on:
   push:
@@ -16,10 +16,10 @@ jobs:
         run: |
           if [ "${{ github.ref }}" = "refs/heads/main" ]; then
             echo "tag=prod" >> $GITHUB_OUTPUT
-            echo "apigw=https://8r6gr6ygl6.execute-api.us-east-1.amazonaws.com" >> $GITHUB_OUTPUT
+            echo "apigw=https://grupo8prod.programacionwebuce.net" >> $GITHUB_OUTPUT
           else
             echo "tag=qa" >> $GITHUB_OUTPUT
-            echo "apigw=https://eb3nns9gvk.execute-api.us-east-1.amazonaws.com" >> $GITHUB_OUTPUT
+            echo "apigw=https://grupo8qa.programacionwebuce.net" >> $GITHUB_OUTPUT
           fi
 
       - uses: actions/setup-node@v4

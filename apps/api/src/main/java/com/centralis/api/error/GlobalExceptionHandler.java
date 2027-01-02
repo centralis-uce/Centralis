@@ -1,5 +1,6 @@
 package com.centralis.api.error;
 
+import io.sentry.Sentry;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,6 +41,13 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
   public ResponseEntity<ErrorResponse> handleMediaType(HttpMediaTypeNotSupportedException ex) {
     return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported content type for this endpoint");
+  }
+
+  /** Forwards unhandled server exceptions to Sentry and returns a safe 500 JSON payload. */
+  @ExceptionHandler(Exception.class)
+  public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
+    Sentry.captureException(ex);
+    return build(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error");
   }
 
   private ResponseEntity<ErrorResponse> build(HttpStatus status, String message) {
