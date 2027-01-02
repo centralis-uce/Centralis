@@ -62,3 +62,15 @@ If the site stops answering, reopen the port for a moment and review the rule li
 aws ec2 authorize-security-group-ingress --group-id <alb-security-group-id> \
   --protocol tcp --port 80 --cidr 0.0.0.0/0
 ```
+
+## Rate Limiting (CENT-186)
+
+- **Spring Boot Application Layer (`RateLimitFilter`):**
+  - Uses `request.getRemoteAddr()` by default (`RATE_LIMIT_TRUST_PROXY_HEADERS=false`) to prevent `CF-Connecting-IP` / `X-Forwarded-For` spoofing; enable `RATE_LIMIT_TRUST_PROXY_HEADERS=true` only when the ALB Security Group is locked down to Cloudflare IPs.
+  - Bounds memory with TTL eviction (`60s` window, max `10,000` tracked buckets).
+  - Enforces stricter sliding-window quotas on `/api/auth/**` (`RATE_LIMIT_AUTH_PER_MINUTE=10`) and general limits on `/api/**` (`RATE_LIMIT_API_PER_MINUTE=60`).
+  - Returns `HTTP 429 Too Many Requests` with `Retry-After`, `X-RateLimit-Limit`, and `X-RateLimit-Remaining` headers.
+- **Cloudflare Edge WAF Rule (Recommended):**
+  - Rule name: `centralis-auth-rate-limit`
+  - Expression: `(http.request.uri.path contains "/api/auth/")`
+  - Threshold: `10 requests / 1 minute` per IP (`cf.colo.id` / `ip.src`) → Action: **Block (`429 Too Many Requests`)** for 60s.

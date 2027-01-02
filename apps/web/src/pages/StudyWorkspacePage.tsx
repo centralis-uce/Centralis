@@ -8,6 +8,7 @@ import { PdfUploadForm } from '../components/PdfUploadForm';
 import { AiChatPanel } from '../components/AiChatPanel';
 import { QuizzesPanel } from '../components/QuizzesPanel';
 import { AccountPlanPanel } from '../components/AccountPlanPanel';
+import { MicrofrontendStatusPanel } from '../components/MicrofrontendStatusPanel';
 import { useUiStore } from '../store/useUiStore';
 
 /**
@@ -66,6 +67,7 @@ export const StudyWorkspacePage: React.FC = () => {
             {uploadBanner && <p className="text-xs font-medium text-emerald-700">{uploadBanner}</p>}
           </div>
         )}
+        {activeTab === 'status' && <MicrofrontendStatusPanel />}
         {activeTab === 'account' && <AccountPlanPanel onOpenCheckout={() => setUpgradeOpen(true)} />}
       </section>
       <StorageUpgradeModal isOpen={upgradeOpen} onClose={() => setUpgradeOpen(false)} reason={upgradeReason} />

@@ -5,7 +5,8 @@ const topNavItems: Array<{ id: WorkspaceTab; label: string; icon: string }> = [
   { id: 'library', label: 'Library', icon: '📁' },
   { id: 'chat', label: 'AI Chat', icon: '💬' },
   { id: 'quizzes', label: 'Quizzes', icon: '❓' },
-  { id: 'upload', label: 'Upload PDF', icon: '⬆' }
+  { id: 'upload', label: 'Upload PDF', icon: '⬆' },
+  { id: 'status', label: 'Status (Vue)', icon: '🧩' }
 ];
 
 /**

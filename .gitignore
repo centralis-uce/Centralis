@@ -15,6 +15,8 @@ build/
 .vite/
 .turbo/
 coverage/
+storybook-static/
+apps/web/public/mfe-status/
 
 # Mobile & Desktop Compiled Binaries
 *.apk

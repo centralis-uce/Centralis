@@ -1,0 +1,173 @@
+openapi: 3.0.3
+info:
+  title: Centralis Payments API (Sprint 6 contract, mock)
+  version: 0.1.0
+  description: Stripe test mode and PayPal Sandbox only. Shapes agreed before implementation (CENT-235).
+servers:
+  - url: /
+security:
+  - bearerAuth: []
+paths:
+  /api/payments/checkout-sessions:
+    post:
+      summary: Create a sandbox checkout session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [planId, provider]
+              properties:
+                planId: { type: string, enum: [PRO_MONTHLY] }
+                provider: { type: string, enum: [stripe, paypal] }
+            example: { planId: PRO_MONTHLY, provider: stripe }
+      responses:
+        "201":
+          description: Session created. Redirect the user to checkoutUrl.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CheckoutSession" }
+              example:
+                sessionId: 7f3c2a9e-1b4d-4c8a-9f10-2e6d5b8a1c34
+                status: PENDING
+                checkoutUrl: https://checkout.stripe.com/c/pay/cs_test_EXAMPLE
+                amount: "4.99"
+                currency: USD
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/payments/checkout-sessions/{sessionId}:
+    get:
+      summary: Poll the state of a checkout session
+      parameters:
+        - { $ref: "#/components/parameters/SessionId" }
+      responses:
+        "200":
+          description: Current state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CheckoutSession" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/payments/webhooks/stripe:
+    post:
+      summary: Stripe callback (authenticated by the Stripe-Signature header, not by JWT)
+      security: []
+      parameters:
+        - { name: Stripe-Signature, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, type, data]
+              properties:
+                id: { type: string }
+                type: { type: string }
+                data: { type: object }
+            example:
+              id: evt_test_EXAMPLE
+              type: checkout.session.completed
+              data: { object: { id: cs_test_EXAMPLE, payment_status: paid } }
+      responses:
+        "204": { description: Accepted (repeated events are ignored) }
+        "400": { $ref: "#/components/responses/Error" }
+  /api/payments/checkout-sessions/{sessionId}/capture:
+    post:
+      summary: PayPal only. Capture the order after the user returns
+      parameters:
+        - { $ref: "#/components/parameters/SessionId" }
+      responses:
+        "200":
+          description: Payment captured
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Receipt" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/payments/webhooks/paypal:
+    post:
+      summary: PayPal callback (verified with PayPal signature headers, not by JWT)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, event_type, resource]
+              properties:
+                id: { type: string }
+                event_type: { type: string }
+                resource: { type: object }
+      responses:
+        "204": { description: Accepted (repeated events are ignored) }
+        "400": { $ref: "#/components/responses/Error" }
+  /api/payments/receipts/{receiptId}:
+    get:
+      summary: Get one receipt of the authenticated user
+      parameters:
+        - { $ref: "#/components/parameters/ReceiptId" }
+      responses:
+        "200":
+          description: Receipt
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Receipt" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/payments/receipts/{receiptId}/refund:
+    post:
+      summary: Full sandbox refund
+      parameters:
+        - { $ref: "#/components/parameters/ReceiptId" }
+      responses:
+        "200":
+          description: Receipt with status REFUNDED
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Receipt" }
+        "409": { $ref: "#/components/responses/Error" }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  parameters:
+    SessionId:
+      { name: sessionId, in: path, required: true, schema: { type: string, format: uuid } }
+    ReceiptId:
+      { name: receiptId, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Error:
+      description: Same error shape as the rest of the API
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              status: { type: integer }
+              error: { type: string }
+              message: { type: string }
+  schemas:
+    CheckoutSession:
+      type: object
+      required: [sessionId, status, amount, currency]
+      properties:
+        sessionId: { type: string, format: uuid }
+        status: { type: string, enum: [PENDING, COMPLETED, CANCELLED, FAILED] }
+        checkoutUrl: { type: string }
+        amount: { type: string }
+        currency: { type: string }
+        receiptId: { type: string, format: uuid, nullable: true }
+    Receipt:
+      type: object
+      required: [receiptId, number, status, planId, amount, currency, issuedAt]
+      properties:
+        receiptId: { type: string, format: uuid }
+        number: { type: string, example: CENT-2026-000001 }
+        status: { type: string, enum: [PAID, REFUNDED] }
+        planId: { type: string }
+        amount: { type: string, example: "4.99" }
+        currency: { type: string, example: USD }
+        provider: { type: string, enum: [stripe, paypal] }
+        providerReference: { type: string }
+        customerEmail: { type: string }
+        issuedAt: { type: string, format: date-time }
+        refundedAt: { type: string, format: date-time, nullable: true }
